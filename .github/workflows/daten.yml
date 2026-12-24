@@ -1,0 +1,29 @@
+# Hält Aktienkurse, Rückblick und Schiffsverlauf aktuell und veröffentlicht den Ordner app
+name: Daten und Seite
+on:
+  schedule: [{ cron: '10,40 6-21 * * 1-5' }, { cron: '20 9 * * 0,6' }]
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: seite, cancel-in-progress: false }
+jobs:
+  seite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: '${{ steps.p.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: tools/requirements.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q -r tools/requirements.txt
+      - run: |   # Fällt eine Quelle aus, bleibt der letzte Stand im Projekt gültig
+          python tools/build_aktien.py & A=$!
+          python tools/build_data.py history & B=$!
+          wait $A || echo "::warning::Aktien nicht aktualisiert"; wait $B || echo "::warning::Schiffe nicht aktualisiert"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app }
+      - id: p
+        uses: actions/deploy-pages@v4
