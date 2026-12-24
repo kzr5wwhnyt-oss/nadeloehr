@@ -5,8 +5,8 @@ import { ORTE } from './orte.js';
 THREE.ColorManagement.enabled = false;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 const FARBEN = {
-  tag: { bg: '#d5e3e7', land: '#ead59b', berg: '#b79a5b', see: ['#a9d5e8', '#c3e2ee', '#dceef4', '#eaf5f8'], kueste: '#5d5236', rand: '#17343f', randhell: '#f6fafb', stockt: '#b0176f', mehr: '#0b7f78', normal: '#3d5a66', hohl: '#17343f', tanker: '#c2410c', container: '#1d5fc2', fracht: '#52646c', klein: '#8b9aa0', tor: '#b0176f', punkt: '#5d7f8c', gitter: '#b5c8cf', wahl: '#b45309', plus: '#0b7f78', minus: '#b0176f' },
-  nacht: { bg: '#07090c', land: '#2c3138', berg: '#6a737e', see: ['#1a4763', '#12344b', '#0d2538', '#0a1826'], kueste: '#98a2ae', rand: '#1b2129', randhell: '#aab3bd', stockt: '#ff7466', mehr: '#5cc8f5', normal: '#ffb04a', hohl: '#eef1f4', tanker: '#ffb04a', container: '#68a5ff', fracht: '#b9c1ca', klein: '#66707b', tor: '#ff7466', punkt: '#7f9fc8', gitter: '#2a313a', wahl: '#ffb04a', plus: '#35d69b', minus: '#ff7466' },
+  tag: { bg: '#d5e3e7', land: '#ead59b', berg: '#b79a5b', see: ['#a9d5e8', '#c3e2ee', '#dceef4', '#eaf5f8'], kueste: '#5d5236', rand: '#17343f', randhell: '#f6fafb', stockt: '#b0176f', mehr: '#0b7f78', normal: '#3d5a66', hohl: '#17343f', tanker: '#ff5b4d', container: '#ffb93d', fracht: '#3ddc84', klein: '#7fa6c9', tor: '#b0176f', punkt: '#5d7f8c', gitter: '#b5c8cf', wahl: '#b45309', plus: '#0b7f78', minus: '#b0176f' },
+  nacht: { bg: '#07090c', land: '#2c3138', berg: '#6a737e', see: ['#1a4763', '#12344b', '#0d2538', '#0a1826'], kueste: '#98a2ae', rand: '#1b2129', randhell: '#aab3bd', stockt: '#ff7466', mehr: '#5cc8f5', normal: '#ffb04a', hohl: '#eef1f4', tanker: '#ff5b4d', container: '#ffb93d', fracht: '#3ddc84', klein: '#7fa6c9', tor: '#ff7466', punkt: '#7f9fc8', gitter: '#2a313a', wahl: '#ffb04a', plus: '#35d69b', minus: '#ff7466' },
 };
 const GRUND = `
 uniform sampler2D map; uniform vec3 land,berg,s0,s1,s2,s3,kueste; uniform float flip,dunkel; varying vec2 vUv; varying vec3 vN;
@@ -42,7 +42,7 @@ const RUEMPFE = {};
 
 export class Buehne {
   constructor(canvas, schilder, cb) {
-    this.cb = cb; this.canvas = canvas; this.schilder = schilder; this.modus = 'leer'; this.filter = { art: 'handel', fahrend: false };
+    this.cb = cb; this.canvas = canvas; this.schilder = schilder; this.modus = 'leer'; this.filter = { arten: new Set(['tanker', 'container', 'fracht']), fahrend: false };
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.cam = new THREE.PerspectiveCamera(34, 1, .05, 60); this.cam.position.set(0, 2, 7);
     this.c = new OrbitControls(this.cam, canvas); Object.assign(this.c, { enableDamping: true, dampingFactor: .08, rotateSpeed: .55, zoomSpeed: .8 });
@@ -113,6 +113,7 @@ export class Buehne {
   }
   raumSchritt(dt) { const k = ruhig.matches ? 1 : 1 - Math.exp(-dt * 5); for (const q of this.punkte || []) { q.h += (q.hz - q.h) * k; q.r += (q.rz - q.r) * k; const r = Math.max(.0001, q.r); q.kugel.position.set(q.x, q.h, q.z); q.kugel.scale.setScalar(r); q.stab.position.set(q.x, 0, q.z); q.stab.scale.set(r * .2, Math.max(.001, q.h), r * .2); q.fuss.position.set(q.x, .003, q.z); q.fuss.scale.setScalar(r * .75); q.kopf.set(q.x, q.h + r, q.z); q.kugel.visible = q.stab.visible = q.fuss.visible = q.r > .004; } }
   // ---- Region
+  ruhe() { this.lauf = (this.lauf || 0) + 1; clearTimeout(this.wt); this.canvas.parentElement.classList.remove('wechsel'); this.modus = 'leer'; }   // Karte liegt darüber, 3D pausiert
   async zeigeRegion(s) {
     const lauf = this.lauf = (this.lauf || 0) + 1; if (this.region?.s === s && this.modus === 'region') return;
     const laden = relief(s.slug); laden.catch(() => {});
@@ -152,7 +153,7 @@ export class Buehne {
   // ---- Schiffe
   setzeSchiffe(l) { this.schiffe = l; if (this.auswahl) this.auswahl = l.find(s => s.id === this.auswahl.id) || this.auswahl; this.schiffeZeichnen(true); if (this.auswahl) { this.spurZeichnen(); this.schilderBauen(); } }
   setzeFilter(f) { Object.assign(this.filter, f); this.schiffeZeichnen(true); }
-  passt(s) { const f = this.filter; return (f.art === 'alle' || (f.art === 'handel' ? s.art !== 'klein' : s.art === f.art)) && (!f.fahrend || s.kn > 1); }
+  passt(s) { const f = this.filter; return f.arten.has(s.art) && (!f.fahrend || s.kn > .5); }
   schiffeZeichnen(neu) {
     const r = this.region; if (!r) return; if (r.s.slug !== 'hormus' || !this.schiffe) return;
     const dist = this.cam.position.distanceTo(this.c.target); if (!neu && Math.abs(dist / (this.dz || 1) - 1) < .04) return; this.dz = dist;

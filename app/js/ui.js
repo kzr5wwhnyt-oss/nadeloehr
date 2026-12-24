@@ -9,3 +9,7 @@ export const frisch = (k, grenze) => { const q = quellen[k]; if (!q.stand) retur
 export const pct = (x, d = 0) => { const r = +(x * 100).toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + N(Math.abs(r), d) + ' %'; }, rein = (x, d = 0) => N(x * 100, d) + ' %', euro = (x, d = 0) => N(x, d) + ' €', kl = x => x < 0 ? 'runter' : x > 0 ? 'hoch' : '', liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
 export const wahlknoepfe = (id, l, an, name) => `<div class="wahl" id="${id}" role="group" aria-label="${name}">${l.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(v) === String(an)}">${t}</button>`).join('')}</div>`;
 export const beiWahl = (id, f) => { const e = $('#' + id); e.onclick = x => { const b = x.target.closest('button'); if (!b) return; e.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b)); f(b.dataset.v); }; };
+
+// Schiffe
+export const ALT = 60;   // Minuten: ältere Meldungen werden blass gezeigt, über 6 Stunden alte gar nicht
+export const TYP = { tanker: ['#ff5b4d', 'Tanker'], container: ['#ffb93d', 'Container'], fracht: ['#3ddc84', 'Fracht'], klein: ['#7fa6c9', 'Kleine'] };

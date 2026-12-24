@@ -79,9 +79,9 @@ const klein = new Set(['special', 'pleasure', 'passenger', 'highspeed', 'fishing
 export const ladeSchiffe = () => quelle('schiffe', async () => {
   const d = await hole(HZ + '/api/snapshot?format=compact'); const f = Object.fromEntries(d.fields.map((n, i) => [n, i])); if (!d.rows?.length) throw new Error('leer');
   D.schiffe = d.rows.filter(r => r[f.category] !== 'navaid').map(r => ({
-    id: String(r[f.id]), name: r[f.name] || 'Ohne Namen', lat: r[f.lat], lon: r[f.lon], kn: r[f.speed] || 0, kurs: r[f.heading] || r[f.course] || 0, len: r[f.length] || 0,
+    id: String(r[f.id]), name: r[f.name] || 'Ohne Namen', lat: r[f.lat], lon: r[f.lon], kn: r[f.speed] || 0, kurs: (r[f.speed] > .5 ? r[f.course] : r[f.heading]) || r[f.course] || 0, weg: r[f.course], bug: r[f.heading] || 0, len: r[f.length] || 0,
     flagge: r[f.flag], typ: r[f.type] || '', ziel: r[f.destination] || '', dwt: r[f.dwt] || 0, alter: r[f.ageMin] || 0, handel: !!r[f.commercial],
     art: !r[f.commercial] || klein.has(r[f.category]) ? 'klein' : r[f.category] === 'tanker' ? 'tanker' : /container/i.test(r[f.type]) ? 'container' : 'fracht' }));
-  return d.t;
+  D.schiffe = D.schiffe.filter(s => s.alter <= 360 && Math.abs(s.lat) <= 90 && Math.abs(s.lon) <= 180); return d.t;
 });
-export async function spur(id) { const d = await hole(`${HZ}/api/vessel/${encodeURIComponent(id)}`); return (d.track || []).map(p => [p.lat, p.lon]); }
+export async function spur(id) { const d = await hole(`${HZ}/api/vessel/${encodeURIComponent(id)}`); return (d.track || []).map(p => [p.lat, p.lon, p.t]); }

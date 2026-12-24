@@ -2,7 +2,7 @@
 Handy-App (PWA ohne Server): Quanten-Auswahl aus 40 Aktien, Probe-Depot und 28 Meerengen in 3D. Antworte auf Deutsch und einfach, ohne Fachbegriffe.
 
 ## Aufbau
-- `app/` ist die fertige Webseite, es gibt keinen Build-Schritt. `js/main.js` Wege und Meere, `js/aktien.js` Auswahl, Aktien, Depot, Rechnung, `js/scene.js` 3D (three.js), `js/quant.js` Rechenkern, `js/data.js` Live-Quellen, `js/chart.js` Diagramme, `js/ui.js` Helfer.
+- `app/` ist die fertige Webseite, es gibt keinen Build-Schritt. `js/main.js` Wege und Meere, `js/aktien.js` Auswahl, Aktien, Depot, Rechnung, `js/scene.js` 3D (three.js), `js/karte.js` flache Live-Karte für Hormus (MapLibre, OpenFreeMap), `js/quant.js` Rechenkern, `js/data.js` Live-Quellen, `js/chart.js` Diagramme, `js/ui.js` Helfer.
 - `tools/build_aktien.py` holt Kurse und rechnet den Rückblick, `tools/build_data.py history` den Schiffsverlauf. Beide schreiben nach `app/data/`.
 - `mac/bauen.sh` baut die Mac-App, das geht nur auf einem Mac.
 - `.github/workflows/daten.yml` holt Daten und veröffentlicht `app/` bei jedem Push auf `main`.
