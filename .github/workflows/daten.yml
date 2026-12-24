@@ -18,10 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: pip install -q -r tools/requirements.txt
-      - run: |   # Fällt eine Quelle aus, bleibt der letzte Stand im Projekt gültig
+      - name: Zuletzt veröffentlichten Stand holen, falls eine Quelle ausfällt
+        run: |
+          U="https://${GITHUB_REPOSITORY%/*}.github.io/${GITHUB_REPOSITORY#*/}/data"
+          for f in aktien base; do curl -fsS -m 60 "$U/$f.json" -o "/tmp/$f.json" && python -m json.tool "/tmp/$f.json" /dev/null && cp "/tmp/$f.json" "app/data/$f.json" || echo "Kein früherer Stand für $f"; done
+      - name: Neue Daten holen
+        run: |
           python tools/build_aktien.py & A=$!
           python tools/build_data.py history & B=$!
           wait $A || echo "::warning::Aktien nicht aktualisiert"; wait $B || echo "::warning::Schiffe nicht aktualisiert"
+      - run: node tools/pruefen.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: app }

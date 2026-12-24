@@ -96,7 +96,7 @@ function qliste() { const e = $('#ql'); if (e) e.innerHTML = `<table><thead><tr>
 
 // ---- Wege
 const SEITEN = { '': 'auswahl', aktien: 'aktien', a: 'aktie', depot: 'depot', meere: 'welt', m: 'm', oel: 'oel', rechnung: 'rechnung', daten: 'rechnung' };
-function lies() { const [, a = '', b] = location.hash.split('/'); const art = SEITEN[a] || 'auswahl'; if (art === 'm' && !D.bySlug[b]) return { art: 'welt' }; if (art === 'aktie' && !AK.gibt(b)) return { art: 'aktien' }; return { art, slug: b }; }
+function lies() { const [, a = '', b] = location.hash.split('/'); if (a === 'modus') AK.setzeModus(+b); const art = SEITEN[a] || 'auswahl'; if (art === 'm' && !D.bySlug[b]) return { art: 'welt' }; if (art === 'aktie' && !AK.gibt(b)) return { art: 'aktien' }; return { art, slug: b }; }
 const REITER = { auswahl: 'auswahl', aktien: 'aktien', aktie: 'aktien', depot: 'depot', welt: 'meere', m: 'meere', oel: 'meere', rechnung: 'rechnung' }, OHNE3D = new Set(['aktien', 'depot', 'oel', 'rechnung']);
 function gehe() {
   const alt = weg; weg = lies(); halt(); AK.halt(); $('#karte').hidden = true; $('#fremd').hidden = true; $('#fremd').textContent = ''; document.body.classList.toggle('voll', OHNE3D.has(weg.art)); $('#oben').textContent = ''; $('#unten').textContent = '';
